@@ -2,7 +2,7 @@ import axios from "axios";
 
 // 👉 Tạo axios instance với cấu hình chung
 const API = axios.create({
-  baseURL: process.env.REACT_APP_API_URL, // hoặc import.meta.env.VITE_API_URL nếu dùng Vite
+  baseURL: import.meta.env.VITE_API_URL, // hoặc import.meta.env.VITE_API_URL nếu dùng Vite
   // baseURL: "https://conkin.vn/ebay-express/api/",
   withCredentials: true, // gửi cookie refreshToken
 });

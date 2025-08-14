@@ -1,5 +1,4 @@
-import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
-import { AuthProvider } from "./context/AuthContext";
+import { Routes, Route } from "react-router-dom";
 import ProtectedRoute from "./components/ProtectedRoute";
 import Login from "./pages/Auth/Login";
 import AdminLayout from "./layouts/AdminLayout";
@@ -12,11 +11,13 @@ import OperationsUsers from "./pages/OperationsManager/OperationsUsers";
 import MarketingUsers from "./pages/Marketing/MarketingUsers";
 import BuyerManagerUsers from "./pages/BuyerManager/BuyerManagerUsers";
 import CustomerServiceUsers from "./pages/CustomerService/CustomerServiceUsers";
+import { AuthProvider } from "./context/AuthProvider";
+import { ToastContainer } from "react-toastify";
 
 function App() {
   return (
-    <AuthProvider>
-      <Router>
+    <>
+      <AuthProvider>
         <Routes>
           <Route path="/login" element={<Login />} />
           <Route element={<ProtectedRoute />}>
@@ -39,8 +40,21 @@ function App() {
             </Route>
           </Route>
         </Routes>
-      </Router>
-    </AuthProvider>
+      </AuthProvider>
+      {/* Toast container */}
+      <ToastContainer
+        position="top-right"
+        autoClose={2500}
+        hideProgressBar={false}
+        newestOnTop={false}
+        closeOnClick
+        rtl={false}
+        pauseOnFocusLoss
+        draggable
+        pauseOnHover
+        theme="colored"
+      />
+    </>
   );
 }
 

@@ -1,7 +1,7 @@
 import axios from "axios";
 
 const plainAxios = axios.create({
-  baseURL: process.env.REACT_APP_API_URL,
+  baseURL: import.meta.env.VITE_API_URL,
   // baseURL: "https://conkin.vn/ebay-express/api/",
   withCredentials: true, // gửi cookie refreshToken
 });

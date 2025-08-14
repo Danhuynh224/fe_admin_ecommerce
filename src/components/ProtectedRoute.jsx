@@ -1,6 +1,6 @@
 import { useContext } from "react";
 import { Navigate, Outlet, useLocation } from "react-router-dom";
-import { AuthContext } from "../context/AuthContextValue";
+import { AuthContext } from "../context/AuthContext";
 
 function ProtectedRoute() {
   const { isAuthenticated } = useContext(AuthContext);
@@ -8,8 +8,9 @@ function ProtectedRoute() {
 
   if (isAuthenticated() && location.pathname === "/login") {
     return <Navigate to="/" replace />;
+  } else {
+    console.log("Hihi");
   }
-
   return isAuthenticated() ? <Outlet /> : <Navigate to="/login" replace />;
 }
 

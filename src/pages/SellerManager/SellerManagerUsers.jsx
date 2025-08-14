@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   Plus,
   Search,
@@ -9,106 +9,173 @@ import {
   User,
   Mail,
   Lock,
-  MapPin,
 } from "lucide-react";
+import { toast } from "react-toastify";
+import { useForm } from "react-hook-form";
+
+import { GetUserByRole, RegisterUser } from "../../service/api.admin.service";
+import { getRoleLabel } from "../../constants/roleEnum";
 
 const SellerManagerUsers = () => {
-  const [users, setUsers] = useState([
-    {
-      id: 1,
-      username: "seller1",
-      email: "seller1@example.com",
-      password: "pass123",
-      role: "Quản lý người bán",
-      region: "Miền Bắc",
-    },
-    {
-      id: 2,
-      username: "seller2",
-      email: "seller2@example.com",
-      password: "pass456",
-      role: "Quản lý người bán",
-      region: "Miền Nam",
-    },
-  ]);
-
+  const [users, setUsers] = useState([]);
   const [editingUser, setEditingUser] = useState(null);
   const [viewingUser, setViewingUser] = useState(null);
   const [showForm, setShowForm] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
-  const [formData, setFormData] = useState({
-    username: "",
-    email: "",
-    password: "",
-    region: "",
-  });
 
+  const {
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors },
+  } = useForm();
+
+  // Fetch seller managers from API
+  useEffect(() => {
+    const fetchUsers = async () => {
+      try {
+        const res = await GetUserByRole("ROLE_SUPPLIER_MANAGER");
+        setUsers(res);
+        console.log("Fetched seller managers:", res);
+      } catch (err) {
+        toast.error("Không thể tải danh sách quản lý nhà bán hàng");
+        console.error("Fetch users error:", err);
+      }
+    };
+    fetchUsers();
+  }, []);
+
+  // Filter users based on search term
   const filteredUsers = users.filter(
     (user) =>
-      user.username.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      user.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      user.region.toLowerCase().includes(searchTerm.toLowerCase())
+      user.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      user.email.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
-  const handleCreateOrUpdate = (e) => {
-    e.preventDefault();
-    if (editingUser) {
-      setUsers(
-        users.map((user) =>
-          user.id === editingUser.id
-            ? { ...formData, id: editingUser.id, role: "Quản lý người bán" }
-            : user
-        )
-      );
+  // Handle form submission (create or update)
+  const onSubmit = async (data) => {
+    const toastId = toast.loading(
+      editingUser ? "Đang cập nhật..." : "Đang thêm mới..."
+    );
+    try {
+      const payload = {
+        name: data.name,
+        email: data.email,
+        password: data.password,
+        roleName: "ROLE_SUPPLIER_MANAGER",
+      };
+
+      if (editingUser) {
+        setUsers(
+          users.map((user) =>
+            user.id === editingUser.id
+              ? { ...payload, id: editingUser.id, role: editingUser.role }
+              : user
+          )
+        );
+        toast.update(toastId, {
+          render: "Cập nhật tài khoản thành công!",
+          type: "success",
+          isLoading: false,
+          autoClose: 2000,
+        });
+      } else {
+        // Create new user
+        const res = await RegisterUser(payload);
+        setUsers([...users, { ...payload, id: res.id, role: res.role }]);
+        toast.update(toastId, {
+          render: "Thêm tài khoản thành công!",
+          type: "success",
+          isLoading: false,
+          autoClose: 2000,
+        });
+      }
+
+      reset({ name: "", email: "", password: "" });
+      setShowForm(false);
       setEditingUser(null);
-    } else {
-      setUsers([
-        ...users,
-        {
-          ...formData,
-          id: Date.now(),
-          role: "Quản lý người bán",
-        },
-      ]);
+    } catch (err) {
+      let message = editingUser
+        ? "Cập nhật tài khoản thất bại!"
+        : "Thêm tài khoản thất bại!";
+      if (err?.response?.data?.message) {
+        message = err.response.data.message;
+      } else if (err.message === "Network Error") {
+        message = "Không thể kết nối đến máy chủ.";
+      }
+
+      toast.update(toastId, {
+        render: message,
+        type: "error",
+        isLoading: false,
+        autoClose: 2500,
+      });
+      console.error("Create/Update error:", err);
     }
-    setFormData({ username: "", email: "", password: "", region: "" });
-    setShowForm(false);
   };
 
-  const handleDelete = (id) => {
+  // Handle delete user
+  const handleDelete = async (id) => {
     if (window.confirm("Bạn có chắc chắn muốn xóa tài khoản này?")) {
-      setUsers(users.filter((user) => user.id !== id));
+      const toastId = toast.loading("Đang xóa...");
+      try {
+        // await API.delete(`/users/${id}`, {
+        //   headers: {
+        //     "X-Device-Id": localStorage.getItem("deviceId"),
+        //     Authorization: `Bearer ${localStorage.getItem("token")}`,
+        //   },
+        // });
+        setUsers(users.filter((user) => user.id !== id));
+        toast.update(toastId, {
+          render: "Xóa tài khoản thành công!",
+          type: "success",
+          isLoading: false,
+          autoClose: 2000,
+        });
+      } catch (err) {
+        toast.update(toastId, {
+          render: "Xóa tài khoản thất bại!",
+          type: "error",
+          isLoading: false,
+          autoClose: 2500,
+        });
+        console.error("Delete error:", err);
+      }
     }
   };
 
+  // Handle edit user
   const handleEdit = (user) => {
     setEditingUser(user);
-    setFormData({
-      username: user.username,
+    reset({
+      name: user.name,
       email: user.email,
       password: user.password,
-      region: user.region,
     });
     setShowForm(true);
   };
 
+  // Handle view user
   const handleView = (user) => {
     setViewingUser(user);
   };
 
+  // Close form
   const handleCloseForm = () => {
     setShowForm(false);
     setEditingUser(null);
-    setFormData({ username: "", email: "", password: "", region: "" });
+    reset({ name: "", email: "", password: "" });
   };
 
+  // Close view modal
   const handleCloseView = () => {
     setViewingUser(null);
   };
 
+  // Open form for adding new user
   const handleAddNew = () => {
     setEditingUser(null);
-    setFormData({ username: "", email: "", password: "", region: "" });
+    reset({ name: "", email: "", password: "" });
     setShowForm(true);
   };
 
@@ -120,11 +187,11 @@ const SellerManagerUsers = () => {
           <div className="flex justify-between items-center">
             <div>
               <h1 className="text-3xl font-bold text-gray-900 mb-2">
-                Quản lý tài khoản Quản lý người bán
+                Quản lý tài khoản Quản lý nhà bán hàng
               </h1>
               <p className="text-gray-600">
-                Quản lý danh sách nhân viên quản lý người bán và thông tin tài
-                khoản
+                Quản lý danh sách nhân viên quản lý nhà bán hàng và thông tin
+                tài khoản
               </p>
             </div>
             <button
@@ -147,7 +214,7 @@ const SellerManagerUsers = () => {
               />
               <input
                 type="text"
-                placeholder="Tìm kiếm theo tên, email hoặc khu vực..."
+                placeholder="Tìm kiếm theo tên hoặc email..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
@@ -172,9 +239,6 @@ const SellerManagerUsers = () => {
                     Thông tin tài khoản
                   </th>
                   <th className="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    Khu vực
-                  </th>
-                  <th className="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                     Vai trò
                   </th>
                   <th className="px-6 py-4 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">
@@ -195,7 +259,7 @@ const SellerManagerUsers = () => {
                         </div>
                         <div className="ml-4">
                           <div className="text-sm font-medium text-gray-900">
-                            {user.username}
+                            {user.name}
                           </div>
                           <div className="text-sm text-gray-500">
                             {user.email}
@@ -204,13 +268,8 @@ const SellerManagerUsers = () => {
                       </div>
                     </td>
                     <td className="px-6 py-4">
-                      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
-                        {user.region}
-                      </span>
-                    </td>
-                    <td className="px-6 py-4">
                       <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
-                        {user.role}
+                        {getRoleLabel(user.role)}
                       </span>
                     </td>
                     <td className="px-6 py-4">
@@ -260,7 +319,7 @@ const SellerManagerUsers = () => {
         {/* Form Modal */}
         {showForm && (
           <div className="fixed inset-0 flex items-center justify-center z-50 bg-black/50">
-            <div className="bg-white rounded-3xl shadow-2xl w-full max-w-3xl border border-gray-200/50">
+            <div className="bg-white rounded-3xl shadow-2xl w-full max-w-md border border-gray-200/50">
               <div className="flex items-center justify-between p-6 border-b border-gray-100">
                 <h2 className="text-xl font-semibold text-gray-900">
                   {editingUser ? "Chỉnh sửa tài khoản" : "Thêm tài khoản mới"}
@@ -273,22 +332,34 @@ const SellerManagerUsers = () => {
                 </button>
               </div>
 
-              <form onSubmit={handleCreateOrUpdate} className="p-6 space-y-6">
+              <form
+                onSubmit={handleSubmit(onSubmit)}
+                autoComplete="off"
+                className="p-6 space-y-6"
+              >
                 <div>
                   <label className="flex items-center gap-2 text-sm font-medium text-gray-700 mb-2">
                     <User size={16} />
-                    Tên tài khoản
+                    Tên
                   </label>
                   <input
-                    type="text"
-                    value={formData.username}
-                    onChange={(e) =>
-                      setFormData({ ...formData, username: e.target.value })
-                    }
-                    className="w-full px-4 py-3 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 bg-gray-50/50"
-                    placeholder="Nhập tên tài khoản"
-                    required
+                    {...register("name", {
+                      required: "Tên là bắt buộc",
+                      minLength: {
+                        value: 3,
+                        message: "Tên phải có ít nhất 3 ký tự",
+                      },
+                    })}
+                    className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 bg-gray-50/50 ${
+                      errors.name ? "border-red-300" : "border-gray-200"
+                    }`}
+                    placeholder="Nhập tên"
                   />
+                  {errors.name && (
+                    <p className="text-red-500 text-sm mt-1">
+                      {errors.name.message}
+                    </p>
+                  )}
                 </div>
 
                 <div>
@@ -297,15 +368,23 @@ const SellerManagerUsers = () => {
                     Email
                   </label>
                   <input
-                    type="email"
-                    value={formData.email}
-                    onChange={(e) =>
-                      setFormData({ ...formData, email: e.target.value })
-                    }
-                    className="w-full px-4 py-3 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 bg-gray-50/50"
+                    {...register("email", {
+                      required: "Email là bắt buộc",
+                      pattern: {
+                        value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+                        message: "Email không hợp lệ",
+                      },
+                    })}
+                    className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 bg-gray-50/50 ${
+                      errors.email ? "border-red-300" : "border-gray-200"
+                    }`}
                     placeholder="Nhập địa chỉ email"
-                    required
                   />
+                  {errors.email && (
+                    <p className="text-red-500 text-sm mt-1">
+                      {errors.email.message}
+                    </p>
+                  )}
                 </div>
 
                 <div>
@@ -314,35 +393,24 @@ const SellerManagerUsers = () => {
                     Mật khẩu
                   </label>
                   <input
+                    {...register("password", {
+                      required: "Mật khẩu là bắt buộc",
+                      minLength: {
+                        value: 6,
+                        message: "Mật khẩu phải có ít nhất 6 ký tự",
+                      },
+                    })}
                     type="password"
-                    value={formData.password}
-                    onChange={(e) =>
-                      setFormData({ ...formData, password: e.target.value })
-                    }
-                    className="w-full px-4 py-3 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 bg-gray-50/50"
+                    className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 bg-gray-50/50 ${
+                      errors.password ? "border-red-300" : "border-gray-200"
+                    }`}
                     placeholder="Nhập mật khẩu"
-                    required
                   />
-                </div>
-
-                <div>
-                  <label className="flex items-center gap-2 text-sm font-medium text-gray-700 mb-2">
-                    <MapPin size={16} />
-                    Khu vực
-                  </label>
-                  <select
-                    value={formData.region}
-                    onChange={(e) =>
-                      setFormData({ ...formData, region: e.target.value })
-                    }
-                    className="w-full px-4 py-3 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 bg-gray-50/50"
-                    required
-                  >
-                    <option value="">Chọn khu vực</option>
-                    <option value="Miền Bắc">Miền Bắc</option>
-                    <option value="Miền Trung">Miền Trung</option>
-                    <option value="Miền Nam">Miền Nam</option>
-                  </select>
+                  {errors.password && (
+                    <p className="text-red-500 text-sm mt-1">
+                      {errors.password.message}
+                    </p>
+                  )}
                 </div>
 
                 <div className="flex gap-4 pt-4">
@@ -368,7 +436,7 @@ const SellerManagerUsers = () => {
         {/* View Modal */}
         {viewingUser && (
           <div className="fixed inset-0 flex items-center justify-center z-50 bg-black/50">
-            <div className="bg-white rounded-3xl shadow-2xl w-full max-w-3xl border border-gray-200/50">
+            <div className="bg-white rounded-3xl shadow-2xl w-full max-w-md border border-gray-200/50">
               <div className="flex items-center justify-between p-6 border-b border-gray-100">
                 <h2 className="text-xl font-semibold text-gray-900">
                   Chi tiết tài khoản
@@ -387,7 +455,7 @@ const SellerManagerUsers = () => {
                     <User size={32} className="text-blue-600" />
                   </div>
                   <h3 className="text-xl font-semibold text-gray-900">
-                    {viewingUser.username}
+                    {viewingUser.name}
                   </h3>
                   <p className="text-gray-600">{viewingUser.email}</p>
                 </div>
@@ -396,13 +464,7 @@ const SellerManagerUsers = () => {
                   <div className="flex items-center justify-between py-3 border-b border-gray-100">
                     <span className="text-gray-600">Vai trò:</span>
                     <span className="font-medium text-gray-900">
-                      {viewingUser.role}
-                    </span>
-                  </div>
-                  <div className="flex items-center justify-between py-3 border-b border-gray-100">
-                    <span className="text-gray-600">Khu vực:</span>
-                    <span className="font-medium text-gray-900">
-                      {viewingUser.region}
+                      {getRoleLabel(viewingUser.role)}
                     </span>
                   </div>
                   <div className="flex items-center justify-between py-3">

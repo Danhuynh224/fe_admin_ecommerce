@@ -1,5 +1,5 @@
+import axios from "../service/axios.admin.customize";
 import { useEffect } from "react";
-import axios from "service/axios.admin.customize";
 
 const usePingUserActivity = () => {
   useEffect(() => {

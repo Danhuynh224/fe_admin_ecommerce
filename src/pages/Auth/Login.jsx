@@ -16,6 +16,11 @@ export default function Login() {
     handleSubmit,
     formState: { errors },
   } = useForm();
+  const {
+    register: registerForgot,
+    handleSubmit: handleSubmitForgot,
+    formState: { errors: errorsForgot },
+  } = useForm();
 
   const onSubmit = handleSubmit(async (data) => {
     const toastId = toast.loading("Đang đăng nhập...");
@@ -35,6 +40,7 @@ export default function Login() {
       });
 
       const accessToken = res.data?.data?.accessToken;
+      console.log("Access Token: ", accessToken);
       if (!accessToken)
         throw new Error("Không nhận được access token từ máy chủ.");
 
@@ -47,10 +53,10 @@ export default function Login() {
         isLoading: false,
         autoClose: 2000,
       });
-      navigate("/admin-15082020");
+      navigate("/");
     } catch (err) {
       let message = "Đăng nhập thất bại. Vui lòng kiểm tra email và mật khẩu.";
-
+      console.log(message);
       if (err?.response?.data?.message) {
         message = err.response.data.message;
       } else if (err.message === "Network Error") {
@@ -59,12 +65,43 @@ export default function Login() {
         message = err.message;
       }
 
+      if (toast.isActive(toastId)) {
+        toast.update(toastId, {
+          render: message,
+          type: "error",
+          isLoading: false,
+          autoClose: 2500,
+        });
+      } else {
+        toast.error(message, { autoClose: 2500 });
+      }
+    }
+  });
+
+  const onForgotPasswordSubmit = handleSubmitForgot(async (data) => {
+    const toastId = toast.loading("Đang gửi liên kết...");
+    try {
+      await API.post("/auth/forgot-password", { email: data.forgotEmail });
       toast.update(toastId, {
-        render: message,
-        type: "error",
+        render: "Liên kết đặt lại mật khẩu đã được gửi!",
+        type: "success",
         isLoading: false,
-        autoClose: 2500,
+        autoClose: 2000,
       });
+      setShowForgotPassword(false);
+    } catch (err) {
+      const message =
+        err.response?.data?.message || "Có lỗi xảy ra. Vui lòng thử lại.";
+      if (toast.isActive(toastId)) {
+        toast.update(toastId, {
+          render: message,
+          type: "error",
+          isLoading: false,
+          autoClose: 2500,
+        });
+      } else {
+        toast.error(message, { autoClose: 2500 });
+      }
     }
   });
 
@@ -85,28 +122,34 @@ export default function Login() {
           <form onSubmit={onSubmit} className="space-y-6">
             {/* Email */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
+              <label
+                htmlFor="email"
+                className="block text-sm font-medium text-gray-700 mb-1"
+              >
                 Email
               </label>
               <div className="relative">
                 <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
                 <input
-                  // type="email"
+                  id="email"
+                  type="email"
                   {...register("email", {
                     required: "Email là bắt buộc",
-                    //   pattern: {
-                    //     value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
-                    //     message: "Email không hợp lệ",
-                    //   },
+                    pattern: {
+                      value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+                      message: "Email không hợp lệ",
+                    },
                   })}
                   placeholder="Nhập email"
+                  autoComplete="email"
+                  aria-describedby={errors.email ? "email-error" : undefined}
                   className={`w-full pl-10 pr-4 py-3 border rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all ${
                     errors.email ? "border-red-300" : "border-gray-300"
                   }`}
                 />
               </div>
               {errors.email && (
-                <p className="text-red-500 text-sm mt-1">
+                <p id="email-error" className="text-red-500 text-sm mt-1">
                   {errors.email.message}
                 </p>
               )}
@@ -114,21 +157,29 @@ export default function Login() {
 
             {/* Password */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
+              <label
+                htmlFor="password"
+                className="block text-sm font-medium text-gray-700 mb-1"
+              >
                 Mật khẩu
               </label>
               <div className="relative">
                 <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
                 <input
+                  id="password"
                   type={showPassword ? "text" : "password"}
                   {...register("password", {
                     required: "Mật khẩu là bắt buộc",
-                    // minLength: {
-                    //   value: 6,
-                    //   message: "Mật khẩu phải có ít nhất 6 ký tự",
-                    // },
+                    minLength: {
+                      value: 6,
+                      message: "Mật khẩu phải có ít nhất 6 ký tự",
+                    },
                   })}
                   placeholder="Nhập mật khẩu"
+                  autoComplete="current-password"
+                  aria-describedby={
+                    errors.password ? "password-error" : undefined
+                  }
                   className={`w-full pl-10 pr-12 py-3 border rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all ${
                     errors.password ? "border-red-300" : "border-gray-300"
                   }`}
@@ -146,7 +197,7 @@ export default function Login() {
                 </button>
               </div>
               {errors.password && (
-                <p className="text-red-500 text-sm mt-1">
+                <p id="password-error" className="text-red-500 text-sm mt-1">
                   {errors.password.message}
                 </p>
               )}
@@ -187,7 +238,7 @@ export default function Login() {
             <p className="text-sm text-gray-600">
               Chưa có tài khoản?{" "}
               <Link
-                to="/admin-15082020/register"
+                to="/register"
                 className="text-indigo-600 hover:text-indigo-800 font-semibold"
               >
                 Đăng ký ngay
@@ -231,27 +282,57 @@ export default function Login() {
                 </p>
               </div>
 
-              <div className="space-y-4">
+              <form onSubmit={onForgotPasswordSubmit} className="space-y-4">
                 <div className="relative">
                   <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
                   <input
+                    id="forgot-email"
                     type="email"
+                    {...registerForgot("forgotEmail", {
+                      required: "Email là bắt buộc",
+                      pattern: {
+                        value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+                        message: "Email không hợp lệ",
+                      },
+                    })}
                     placeholder="Nhập email"
-                    className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                    autoComplete="email"
+                    aria-describedby={
+                      errorsForgot.forgotEmail
+                        ? "forgot-email-error"
+                        : undefined
+                    }
+                    className={`w-full pl-10 pr-4 py-3 border rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all ${
+                      errorsForgot.forgotEmail
+                        ? "border-red-300"
+                        : "border-gray-300"
+                    }`}
                   />
+                  {errorsForgot.forgotEmail && (
+                    <p
+                      id="forgot-email-error"
+                      className="text-red-500 text-sm mt-1"
+                    >
+                      {errorsForgot.forgotEmail.message}
+                    </p>
+                  )}
                 </div>
 
-                <button className="w-full bg-indigo-600 text-white font-semibold py-3 rounded-xl hover:bg-indigo-700 transition-all">
+                <button
+                  type="submit"
+                  className="w-full bg-indigo-600 text-white font-semibold py-3 rounded-xl hover:bg-indigo-700 transition-all"
+                >
                   Gửi liên kết
                 </button>
 
                 <button
+                  type="button"
                   onClick={() => setShowForgotPassword(false)}
                   className="w-full text-gray-600 hover:text-gray-800 text-sm"
                 >
                   Quay lại đăng nhập
                 </button>
-              </div>
+              </form>
             </div>
           </div>
         )}
@@ -260,7 +341,7 @@ export default function Login() {
         {`
           input[type="password"]::-ms-reveal,
           input[type="password"]::-ms-clear,
-          input[type="password"]::-webkit-password-visibility-toggle {
+          input[type="password"]::-webkit-credentials-auto-fill-button {
             display: none;
           }
         `}
