@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useContext } from "react";
 import { NavLink } from "react-router-dom";
 import {
   Home,
@@ -11,9 +11,16 @@ import {
   ChevronRight,
 } from "lucide-react";
 
+import usePingUserActivity from "../../hooks/usePingUserActivity";
+import useAuthInfo from "../../hooks/useAuthInfo";
+import { AuthContext } from "../../context/AuthContext";
+
 const Sidebar = () => {
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [isStaffMenuOpen, setIsStaffMenuOpen] = useState(false);
+  const { logout } = useContext(AuthContext);
+  const authInfo = useAuthInfo(); // Lấy thông tin người dùng
+  usePingUserActivity(); // Giữ phiên hoạt động
 
   const staffMenuItems = [
     { path: "/accountant", label: "Kế toán" },
@@ -215,21 +222,26 @@ const Sidebar = () => {
         </button>
 
         {/* Profile Section */}
-        {!isCollapsed && (
+        {!isCollapsed && authInfo && (
           <div className="mt-4 p-4 bg-white rounded-lg border border-gray-100 hover:bg-gray-50 transition-all">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 bg-blue-600 rounded-full flex items-center justify-center text-white font-semibold text-sm">
-                AD
+                {authInfo.username
+                  ? authInfo.username.slice(0, 2).toUpperCase()
+                  : "AD"}
               </div>
               <div className="flex-1 min-w-0">
                 <p className="text-gray-900 font-semibold text-base truncate">
-                  Admin User
+                  {authInfo.username || "Admin User"}
                 </p>
                 <p className="text-gray-500 text-sm truncate">
-                  admin@company.com
+                  {authInfo.username || "admin@company.com"}
                 </p>
               </div>
-              <button className="p-1.5 text-gray-400 hover:text-gray-600 transition-colors">
+              <button
+                onClick={logout}
+                className="p-1.5 text-gray-400 hover:text-gray-600 transition-colors"
+              >
                 <LogOut size={16} />
               </button>
             </div>
@@ -239,7 +251,9 @@ const Sidebar = () => {
         {isCollapsed && (
           <button className="w-full flex justify-center py-3">
             <div className="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center text-white font-semibold text-xs">
-              AD
+              {authInfo && authInfo.username
+                ? authInfo.username.slice(0, 2).toUpperCase()
+                : "AD"}
             </div>
           </button>
         )}
