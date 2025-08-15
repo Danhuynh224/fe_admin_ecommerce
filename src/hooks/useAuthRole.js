@@ -1,6 +1,6 @@
 // src/hooks/useAuthRole.js
 import { useState, useEffect } from "react";
-import {jwtDecode} from "jwt-decode";
+import { jwtDecode } from "jwt-decode";
 
 const useAuthRole = () => {
   const [role, setRole] = useState(null);
@@ -11,7 +11,7 @@ const useAuthRole = () => {
       if (token) {
         const decoded = jwtDecode(token);
         const authorities = decoded?.authorities || [];
-        setRole(authorities[0]); // Giả định chỉ có 1 role
+        setRole(authorities[0]);
       }
     } catch (error) {
       console.error("Lỗi khi giải mã token:", error);

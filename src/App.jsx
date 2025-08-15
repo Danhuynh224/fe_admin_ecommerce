@@ -13,6 +13,7 @@ import BuyerManagerUsers from "./pages/BuyerManager/BuyerManagerUsers";
 import CustomerServiceUsers from "./pages/CustomerService/CustomerServiceUsers";
 import { AuthProvider } from "./context/AuthProvider";
 import { ToastContainer } from "react-toastify";
+import SellerManager from "./pages/Seller/SellerManager";
 
 function App() {
   return (
@@ -37,6 +38,7 @@ function App() {
                 path="/customer-service"
                 element={<CustomerServiceUsers />}
               />
+              <Route path="/seller" element={<SellerManager />} />
             </Route>
           </Route>
         </Routes>

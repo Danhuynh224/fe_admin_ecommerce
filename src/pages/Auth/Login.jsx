@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Eye, EyeOff, Mail, Lock, Shield, ArrowRight } from "lucide-react";
+import { Eye, EyeOff, Mail, Lock, Shield } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import { useForm } from "react-hook-form";
@@ -107,15 +107,17 @@ export default function Login() {
 
   return (
     <>
-      <div className="min-h-screen bg-gray-100 flex items-center justify-center p-4">
-        <div className="w-full max-w-md bg-white rounded-2xl shadow-xl p-8">
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center p-6 bg-gradient-to-br from-gray-50 to-gray-100">
+        <div className="w-full max-w-lg bg-white rounded-2xl shadow-md p-10">
           {/* Header */}
-          <div className="text-center mb-8">
-            <div className="inline-flex items-center justify-center w-12 h-12 bg-indigo-600 rounded-xl mb-4">
-              <Shield className="w-6 h-6 text-white" />
+          <div className="text-center mb-10">
+            <div className="inline-flex items-center justify-center w-14 h-14 bg-gradient-to-r from-blue-600 to-indigo-600 rounded-full mb-4">
+              <Shield className="w-7 h-7 text-white" />
             </div>
-            <h1 className="text-2xl font-bold text-gray-900">Đăng nhập</h1>
-            <p className="text-gray-600 mt-2">Truy cập hệ thống quản trị</p>
+            <h1 className="text-3xl font-bold text-gray-900">Admin Login</h1>
+            <p className="text-gray-500 mt-3 text-base">
+              Secure access to your admin dashboard
+            </p>
           </div>
 
           {/* Form */}
@@ -124,9 +126,9 @@ export default function Login() {
             <div>
               <label
                 htmlFor="email"
-                className="block text-sm font-medium text-gray-700 mb-1"
+                className="block text-sm font-medium text-gray-700 mb-2"
               >
-                Email
+                Email Address
               </label>
               <div className="relative">
                 <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
@@ -140,16 +142,17 @@ export default function Login() {
                       message: "Email không hợp lệ",
                     },
                   })}
-                  placeholder="Nhập email"
+                  placeholder="Enter your email"
                   autoComplete="email"
+                  aria-label="Email address"
                   aria-describedby={errors.email ? "email-error" : undefined}
-                  className={`w-full pl-10 pr-4 py-3 border rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all ${
-                    errors.email ? "border-red-300" : "border-gray-300"
-                  }`}
+                  className={`w-full pl-10 pr-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-400 focus:border-blue-400 transition-all duration-200 ease-in-out ${
+                    errors.email ? "border-red-300" : "border-gray-200"
+                  } hover:border-blue-300`}
                 />
               </div>
               {errors.email && (
-                <p id="email-error" className="text-red-500 text-sm mt-1">
+                <p id="email-error" className="text-red-500 text-sm mt-1.5">
                   {errors.email.message}
                 </p>
               )}
@@ -159,9 +162,9 @@ export default function Login() {
             <div>
               <label
                 htmlFor="password"
-                className="block text-sm font-medium text-gray-700 mb-1"
+                className="block text-sm font-medium text-gray-700 mb-2"
               >
-                Mật khẩu
+                Password
               </label>
               <div className="relative">
                 <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
@@ -175,29 +178,31 @@ export default function Login() {
                       message: "Mật khẩu phải có ít nhất 6 ký tự",
                     },
                   })}
-                  placeholder="Nhập mật khẩu"
+                  placeholder="Enter your password"
                   autoComplete="current-password"
+                  aria-label="Password"
                   aria-describedby={
                     errors.password ? "password-error" : undefined
                   }
-                  className={`w-full pl-10 pr-12 py-3 border rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all ${
-                    errors.password ? "border-red-300" : "border-gray-300"
-                  }`}
+                  className={`w-full pl-10 pr-12 py-3 border rounded-lg focus:ring-2 focus:ring-blue-400 focus:border-blue-400 transition-all duration-200 ease-in-out ${
+                    errors.password ? "border-red-300" : "border-gray-200"
+                  } hover:border-blue-300`}
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
                   className="absolute right-3 top-1/2 transform -translate-y-1/2"
+                  aria-label={showPassword ? "Hide password" : "Show password"}
                 >
                   {showPassword ? (
-                    <EyeOff className="h-5 w-5 text-gray-400" />
+                    <EyeOff className="h-5 w-5 text-gray-400 hover:text-gray-600" />
                   ) : (
-                    <Eye className="h-5 w-5 text-gray-400" />
+                    <Eye className="h-5 w-5 text-gray-400 hover:text-gray-600" />
                   )}
                 </button>
               </div>
               {errors.password && (
-                <p id="password-error" className="text-red-500 text-sm mt-1">
+                <p id="password-error" className="text-red-500 text-sm mt-1.5">
                   {errors.password.message}
                 </p>
               )}
@@ -210,38 +215,39 @@ export default function Login() {
                   type="checkbox"
                   checked={rememberMe}
                   onChange={(e) => setRememberMe(e.target.checked)}
-                  className="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded"
+                  className="h-4 w-4 text-blue-600 focus:ring-blue-400 border-gray-300 rounded"
+                  aria-label="Remember me"
                 />
-                <span className="text-sm text-gray-600">Ghi nhớ đăng nhập</span>
+                <span className="text-sm text-gray-600">Remember me</span>
               </label>
               <button
                 type="button"
                 onClick={() => setShowForgotPassword(true)}
-                className="text-sm text-indigo-600 hover:text-indigo-800"
+                className="text-sm text-blue-600 hover:text-blue-700 transition-colors duration-200"
               >
-                Quên mật khẩu?
+                Forgot Password?
               </button>
             </div>
 
             {/* Submit button */}
             <button
               type="submit"
-              className="w-full bg-indigo-600 text-white font-semibold py-3 rounded-xl hover:bg-indigo-700 transition-all flex items-center justify-center gap-2"
+              className="w-full bg-gradient-to-r from-blue-500 to-indigo-500 text-white font-medium py-3 rounded-lg hover:from-blue-600 hover:to-indigo-600 transition-all duration-200 transform hover:scale-[1.02] focus:ring-4 focus:ring-blue-300"
+              aria-label="Sign in"
             >
-              Đăng nhập
-              <ArrowRight className="h-5 w-5" />
+              Sign In
             </button>
           </form>
 
           {/* Footer */}
-          <div className="mt-6 text-center">
+          <div className="mt-8 text-center">
             <p className="text-sm text-gray-600">
-              Chưa có tài khoản?{" "}
+              Don't have an account?{" "}
               <Link
                 to="/register"
-                className="text-indigo-600 hover:text-indigo-800 font-semibold"
+                className="text-blue-600 hover:text-blue-700 font-medium transition-colors duration-200"
               >
-                Đăng ký ngay
+                Register now
               </Link>
             </p>
           </div>
@@ -249,11 +255,12 @@ export default function Login() {
 
         {/* Forgot Password Modal */}
         {showForgotPassword && (
-          <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
-            <div className="bg-white rounded-2xl p-8 w-full max-w-md relative">
+          <div className="fixed inset-0 bg-black/40 flex items-center justify-center p-6 z-50">
+            <div className="bg-white rounded-2xl p-8 w-full max-w-md shadow-lg relative">
               <button
                 onClick={() => setShowForgotPassword(false)}
-                className="absolute top-4 right-4 text-gray-500 hover:text-gray-700"
+                className="absolute top-4 right-4 text-gray-500 hover:text-gray-700 transition-colors duration-200"
+                aria-label="Close modal"
               >
                 <svg
                   className="w-6 h-6"
@@ -270,19 +277,19 @@ export default function Login() {
                 </svg>
               </button>
 
-              <div className="text-center mb-6">
-                <div className="inline-flex items-center justify-center w-10 h-10 bg-indigo-100 rounded-xl mb-4">
-                  <Mail className="w-5 h-5 text-indigo-600" />
+              <div className="text-center mb-8">
+                <div className="inline-flex items-center justify-center w-12 h-12 bg-gradient-to-r from-blue-500 to-indigo-500 rounded-full mb-4">
+                  <Mail className="w-6 h-6 text-white" />
                 </div>
-                <h2 className="text-xl font-bold text-gray-900">
-                  Quên mật khẩu?
+                <h2 className="text-2xl font-bold text-gray-900">
+                  Reset Password
                 </h2>
-                <p className="text-gray-600 mt-2">
-                  Nhập email để nhận liên kết đặt lại
+                <p className="text-gray-600 mt-3 text-base">
+                  Enter your email to receive a reset link
                 </p>
               </div>
 
-              <form onSubmit={onForgotPasswordSubmit} className="space-y-4">
+              <form onSubmit={onForgotPasswordSubmit} className="space-y-6">
                 <div className="relative">
                   <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
                   <input
@@ -295,23 +302,24 @@ export default function Login() {
                         message: "Email không hợp lệ",
                       },
                     })}
-                    placeholder="Nhập email"
+                    placeholder="Enter your email"
                     autoComplete="email"
+                    aria-label="Email for password reset"
                     aria-describedby={
                       errorsForgot.forgotEmail
                         ? "forgot-email-error"
                         : undefined
                     }
-                    className={`w-full pl-10 pr-4 py-3 border rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all ${
+                    className={`w-full pl-10 pr-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-400 focus:border-blue-400 transition-all duration-200 ease-in-out ${
                       errorsForgot.forgotEmail
                         ? "border-red-300"
-                        : "border-gray-300"
-                    }`}
+                        : "border-gray-200"
+                    } hover:border-blue-300`}
                   />
                   {errorsForgot.forgotEmail && (
                     <p
                       id="forgot-email-error"
-                      className="text-red-500 text-sm mt-1"
+                      className="text-red-500 text-sm mt-1.5"
                     >
                       {errorsForgot.forgotEmail.message}
                     </p>
@@ -320,17 +328,19 @@ export default function Login() {
 
                 <button
                   type="submit"
-                  className="w-full bg-indigo-600 text-white font-semibold py-3 rounded-xl hover:bg-indigo-700 transition-all"
+                  className="w-full bg-gradient-to-r from-blue-500 to-indigo-500 text-white font-medium py-3 rounded-lg hover:from-blue-600 hover:to-indigo-600 transition-all duration-200 transform hover:scale-[1.02] focus:ring-4 focus:ring-blue-300"
+                  aria-label="Send reset link"
                 >
-                  Gửi liên kết
+                  Send Reset Link
                 </button>
 
                 <button
                   type="button"
                   onClick={() => setShowForgotPassword(false)}
-                  className="w-full text-gray-600 hover:text-gray-800 text-sm"
+                  className="w-full text-gray-600 hover:text-gray-800 text-sm transition-colors duration-200"
+                  aria-label="Back to login"
                 >
-                  Quay lại đăng nhập
+                  Back to Login
                 </button>
               </form>
             </div>
@@ -339,6 +349,9 @@ export default function Login() {
       </div>
       <style>
         {`
+          body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+          }
           input[type="password"]::-ms-reveal,
           input[type="password"]::-ms-clear,
           input[type="password"]::-webkit-credentials-auto-fill-button {
